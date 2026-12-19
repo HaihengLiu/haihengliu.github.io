@@ -1,41 +1,26 @@
 :root {
-  color-scheme: dark;
-  --paper: #111411;
-  --surface: #191e19;
-  --surface-raised: #202620;
-  --ink: #edf1e9;
-  --text: #b9c2b5;
-  --muted: #889382;
-  --accent: #b2f078;
-  --accent-dark: #c5fc95;
-  --accent-ink: #142208;
-  --line: #30392d;
-  --warm: #f4b477;
-  --light: #26351f;
-  --mark: #47321f;
-  --diagram-face: #26351f;
-  --diagram-line: #97b77e;
+  /* Follow the system by default; the theme toggle pins a scheme through <meta name="color-scheme">. */
+  color-scheme: light dark;
+  --paper: light-dark(#f6f7f2, #111411);
+  --surface: light-dark(#fff, #191e19);
+  --surface-raised: light-dark(#ecefe5, #202620);
+  --ink: light-dark(#182016, #edf1e9);
+  --text: light-dark(#46513f, #b9c2b5);
+  --muted: light-dark(#616c59, #889382);
+  --accent: light-dark(#4c741e, #b2f078);
+  --accent-dark: light-dark(#355811, #c5fc95);
+  --accent-ink: light-dark(#fff, #142208);
+  --line: light-dark(#d9dfd0, #30392d);
+  --warm: light-dark(#9b5524, #f4b477);
+  --light: light-dark(#e7f0db, #26351f);
+  --mark: light-dark(#f8e7d5, #47321f);
+  --diagram-face: light-dark(#e7f0db, #26351f);
+  --diagram-line: light-dark(#64884b, #97b77e);
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-}
-:root[data-theme="light"] {
-  color-scheme: only light;
-  --paper: #f6f7f2;
-  --surface: #fff;
-  --surface-raised: #ecefe5;
-  --ink: #182016;
-  --text: #46513f;
-  --muted: #697561;
-  --accent: #4c741e;
-  --accent-dark: #355811;
-  --accent-ink: #fff;
-  --line: #d9dfd0;
-  --warm: #9b5524;
-  --light: #e7f0db;
-  --mark: #f8e7d5;
-  --diagram-face: #e7f0db;
-  --diagram-line: #64884b;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 40px; background: var(--paper); color: var(--ink); }
@@ -69,13 +54,31 @@ main { padding-bottom: 100px; }
 .page-nav nav a[aria-current="location"]::before { width: 20px; background: var(--accent); }
 .reading-progress { width: 92px; height: 2px; margin: 15px 0 0 20px; background: var(--line); overflow: hidden; }
 .reading-progress span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+/* The bar follows the page scroll natively where supported; page.js covers other browsers. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes reading-progress { to { transform: scaleX(1); } }
+    .reading-progress span { animation: reading-progress auto linear both; animation-timeline: scroll(root); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .reading-progress { display: none; } }
 .toc-toggle { display: none; }
 .theme-toggle { position: fixed; top: 25px; right: 27px; z-index: 25; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1; }
 .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .moon-icon { display: none; }
-[data-theme="light"] .theme-toggle .sun-icon { display: none; }
-[data-theme="light"] .theme-toggle .moon-icon { display: block; }
+/* The toggle offers the opposite of the rendered scheme, which CSS resolves even before scripts run. */
+.theme-toggle > span { display: contents; }
+.theme-toggle .to-dark { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle {
+  .to-light { display: none; }
+  .to-dark { display: contents; }
+}
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-toggle {
+    .to-light { display: none; }
+    .to-dark { display: contents; }
+  }
+}
 @media (min-width: 1280px) { body { padding-left: 180px; } }
 
 .hero { text-align: center; padding: 78px 0 0; }
@@ -222,7 +225,10 @@ a.resource:hover { color: var(--accent); border-color: var(--accent); transform:
 .insight-tabs button:hover { color: var(--ink); }
 .insight-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .insight-panel { min-height: 370px; padding: 29px 32px 24px; }
-.insight-panel:focus-visible { outline-offset: -5px; }
+/* Panels share one grid cell; padding lives on the inner .insight-panel because until-found panels keep their own box. */
+.insight-panels { display: grid; }
+.insight-panels > [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
+.insight-panels > [role="tabpanel"]:focus-visible { outline-offset: -5px; }
 .insight-panel h3 { font-size: 26px; letter-spacing: -.035em; }
 .insight-lead { max-width: 740px; margin-top: 9px; font-size: 14px; line-height: 1.7; }
 .insight-dotplot { margin-top: 27px; }
@@ -250,7 +256,6 @@ a.resource:hover { color: var(--accent); border-color: var(--accent); transform:
 .insight-outcome strong.direction { font-size: 75px; font-weight: 350; line-height: 1; }
 .insight-detail { color: var(--muted); font-size: 12px; }
 .insight-contrast figcaption { grid-column: 1 / -1; }
-.nowrap { white-space: nowrap; }
 
 @media (max-width: 1279px) {
   .page-nav { top: auto; bottom: 22px; left: 22px; transform: none; width: 155px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 32px #0002; }
@@ -373,6 +378,26 @@ a.resource:hover { color: var(--accent); border-color: var(--accent); transform:
   .highlights dt { font-size: 28px; }
   .equation { font-size: 16px; }
   .result-value { font-size: 61px; }
+}
+@media (forced-colors: active) {
+  /* Selected states and data marks otherwise rely on backgrounds, which forced colors remove. */
+  .image-switch button[aria-pressed="true"], .switch button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .cue[aria-pressed="true"] { border-color: Highlight; }
+  .cue mark { color: CanvasText; }
+  .cue[aria-pressed="true"] mark { color: MarkText; background: Mark; }
+  .scale-controls button, .metric-controls button, .insight-tabs button { border-bottom-color: Canvas; }
+  .scale-controls button[aria-pressed="true"], .metric-controls button[aria-pressed="true"], .insight-tabs button[aria-selected="true"] { border-bottom-color: Highlight; }
+  .page-nav nav a[aria-current="location"]::before { background: Highlight; }
+  .track, .bar-track, .tokens, .reading-progress { outline: 1px solid GrayText; }
+  .track i, .bar-fill, .reading-progress span, .insight-dot-track i, .insight-dot-row.is-negative i { background: CanvasText; }
+  .result-bar-row.is-hspo .bar-fill, .insight-dot-row.is-best i { background: Highlight; }
+  .bar-fill { opacity: 1; }
+  .insight-dot-track { background: GrayText; }
+  .horizons div, .preview-horizons span { outline: 1px solid GrayText; outline-offset: -1px; }
+  .horizons div.active, .preview-horizons span.active { background: Highlight; color: HighlightText; }
+  .tokens rect { fill: CanvasText; }
+  .preview-chart polyline { stroke: CanvasText; }
+  .preview-locator, .preview-locator::before { background: Highlight; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

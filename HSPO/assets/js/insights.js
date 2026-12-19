@@ -1,13 +1,19 @@
 // A single finding stays visible; tabs support pointer and keyboard navigation.
+// Inactive panels use hidden="until-found", so find-in-page can still reach them.
 (() => {
   'use strict';
   const tabs = [...document.querySelectorAll('.insight-tabs [role="tab"]')];
+  const panelFor = tab => document.querySelector(`[role="tabpanel"][aria-labelledby="${tab.id}"]`);
   function selectTab(selected) {
     tabs.forEach(tab => {
       const active = tab === selected;
+      const panel = panelFor(tab);
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
-      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      // Browsers without until-found support treat this as plain hidden.
+      panel.hidden = active ? false : 'until-found';
+      if (active) panel.setAttribute('tabindex', '0');
+      else panel.removeAttribute('tabindex');
     });
   }
   tabs.forEach((tab, index) => {
@@ -23,5 +29,7 @@
       selectTab(tabs[next]);
       tabs[next].focus();
     });
+    // Find-in-page reveals a matching panel; select its tab to keep the state consistent.
+    panelFor(tab).addEventListener('beforematch', () => selectTab(tab));
   });
 })();

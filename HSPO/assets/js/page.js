@@ -3,28 +3,40 @@
   'use strict';
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
-  const label = document.getElementById('theme-label');
-  function updateThemeControl() {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    toggle.setAttribute('aria-label', `Switch to ${next} theme`);
-    label.textContent = next === 'light' ? 'Light' : 'Dark';
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeColors = [...document.querySelectorAll('meta[name="theme-color"]')];
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const colors = { light: '#f6f7f2', dark: '#111411' };
+  const validTheme = value => (value === 'light' || value === 'dark' ? value : null);
+  // A null theme follows the system; CSS reads the <meta> to resolve colors and the toggle label.
+  function applyTheme(theme) {
+    schemeMeta.content = theme ?? 'light dark';
+    themeColors.forEach(meta => {
+      meta.content = colors[theme ?? (meta.media.includes('dark') ? 'dark' : 'light')];
+    });
   }
   toggle.addEventListener('click', () => {
-    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme === 'light' ? 'only light' : 'dark';
-    document.querySelector('meta[name="color-scheme"]').content = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111411' : '#f6f7f2';
-    try { localStorage.setItem('hspo-theme', theme); } catch { /* Preference is optional. */ }
-    updateThemeControl();
+    const system = systemDark.matches ? 'dark' : 'light';
+    const rendered = validTheme(schemeMeta.content) ?? system;
+    const target = rendered === 'dark' ? 'light' : 'dark';
+    // Choosing the system scheme again clears the override, so later system changes apply.
+    const stored = target === system ? null : target;
+    try {
+      if (stored) localStorage.setItem('hspo-theme', stored);
+      else localStorage.removeItem('hspo-theme');
+    } catch { /* The theme still changes for this visit. */ }
+    applyTheme(stored);
   });
-  updateThemeControl();
+  addEventListener('storage', event => {
+    if (event.key === 'hspo-theme' || event.key === null) applyTheme(validTheme(event.newValue));
+  });
 
   const navigation = document.getElementById('page-nav');
   const contents = document.getElementById('toc-toggle');
   const links = [...navigation.querySelectorAll('nav a')];
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
   const progress = document.getElementById('reading-progress');
+  const scrollDriven = CSS.supports('animation-timeline: scroll()');
   function closeContents() {
     navigation.dataset.open = 'false';
     contents.setAttribute('aria-expanded', 'false');
@@ -57,7 +69,8 @@
       if (index === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    progress.style.transform = `scaleX(${distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0})`;
+    // Browsers with scroll-driven animations draw the bar in CSS.
+    if (!scrollDriven) progress.style.transform = `scaleX(${distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0})`;
     scheduled = false;
   }
   function scheduleUpdate() {
