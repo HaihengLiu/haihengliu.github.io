@@ -1,85 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Haiheng Liu, Haozhe Xie, Yuhao Dong, Yukang Cao, Ziwei Liu">
 <meta name="description" content="Explore how Horizon Segment Policy Optimization (HSPO) uses local visual signals to train multimodal reasoning models.">
 <title>HSPO · From Pivotal Tokens to Visual Horizons</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23005f5b'/%3E%3Cpath d='M6 30V21H16V12H24V19H34V30Z' fill='%23bbded8'/%3E%3Cpath d='M16 7H24V11H16Z' fill='%23ffad62'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111411">
+<meta name="color-scheme" content="dark light">
+<script src="assets/js/theme.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23252b35'/%3E%3Cpath d='M12 10V30M28 10V30M12 20H28' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/page.js" defer></script>
 <script src="assets/js/data.js" defer></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/insights.js" defer></script>
 </head>
 <body id="top">
+<a class="skip-link" href="#example">Skip to content</a>
 <svg class="sprite" width="0" height="0" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M4 3.5h8.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.06c-3.09.67-3.74-1.31-3.74-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.21 3.24.92.1-.72.39-1.21.71-1.49-2.47-.28-5.06-1.23-5.06-5.49 0-1.21.43-2.2 1.14-2.98-.12-.28-.5-1.41.11-2.94 0 0 .93-.3 3.05 1.14a10.65 10.65 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.27-2.59 5.2-5.07 5.48.4.35.75 1.02.75 2.06v3.04c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></symbol>
+  <symbol id="data" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></g></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6M9 16h6"/></g></symbol>
+  <symbol id="model" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></g></symbol>
 </svg>
-<header class="frame top">
-  <a class="brand" href="#top" aria-label="HSPO home">
-    <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true">
-      <path fill="#82bcad" d="M0 17h9v10H0zM28 14h10v13H28z"/>
-      <path fill="#006860" d="M10.5 8h8v19h-8zM20 20h6.5v7H20z"/>
-      <path fill="#d47136" d="M10.5 2h8v4h-8zM28 8h5v4h-5z"/>
-    </svg>HSPO
-  </a>
-  <nav aria-label="Sections">
-    <a href="#introduction"><span class="long">Introduction</span><span class="short">Intro</span></a>
-    <a href="#method">Method</a>
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+  <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>
+  <span id="theme-label">Light</span>
+</button>
+<aside class="page-nav" id="page-nav">
+  <button class="toc-toggle" id="toc-toggle" type="button" aria-expanded="false" aria-controls="page-sections">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h10M3 15h14"/></svg>
+    <span>Contents</span>
+    <svg class="toc-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+  </button>
+  <nav id="page-sections" aria-label="Page sections">
+    <a href="#top" aria-current="location">Overview</a>
+    <a href="#example">Demo</a>
+    <a href="#method">How it works</a>
     <a href="#results">Results</a>
-    <a href="#analysis">Analysis</a>
-    <a class="out" href="https://huggingface.co/datasets/HaihengLiu/hspo-eval-data"><span class="long">Evaluation data</span><span class="short">Data</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="#insights">Insights</a>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
   </nav>
-</header>
+</aside>
 <main class="frame">
   <div class="hero">
-    <h1>From Pivotal Tokens <em>to Visual Horizons</em><span class="subtitle">Dual-Scale Policy Optimization for Multimodal Reasoning</span></h1>
+    <h1>From Pivotal Tokens<br>to <span class="title-accent">Visual Horizons</span><span class="subtitle">Dual-Scale Policy Optimization for Multimodal Reasoning</span></h1>
     <ul class="authors" aria-label="Authors">
-      <li>Haiheng Liu</li>
-      <li>Haozhe Xie</li>
-      <li>Yuhao Dong</li>
-      <li>Yukang Cao</li>
-      <li>Ziwei Liu</li>
+      <li><a href="https://haihengliu.github.io/" target="_blank" rel="noopener">Haiheng Liu</a></li>
+      <li><a href="https://haozhexie.com/about" target="_blank" rel="noopener">Haozhe Xie</a></li>
+      <li><a href="https://scholar.google.com/citations?user=kMui170AAAAJ" target="_blank" rel="noopener">Yuhao Dong</a></li>
+      <li><a href="https://yukangcao.github.io/" target="_blank" rel="noopener">Yukang Cao</a></li>
+      <li><a href="https://liuziwei7.github.io/" target="_blank" rel="noopener">Ziwei Liu</a></li>
     </ul>
     <p class="affiliation">S-Lab, Nanyang Technological University</p>
-    <p class="dek"><strong>Horizon Segment Policy Optimization (HSPO)</strong> uses visual evidence to decide which predictions to optimize together and which tokens to emphasize.</p>
-  </div>
-  <section class="story intro" id="introduction" aria-labelledby="intro-title">
-    <div class="article">
-      <div class="tag"><span>01</span> Introduction</div>
-      <h2 id="intro-title">Which predictions should share an update?</h2>
-      <div class="prose">
-        <p>To find the area of a trapezoid, a model must read the dimensions from a diagram and use them in a calculation. Reinforcement learning with verifiable rewards can check the final answer. How should that single reward guide the predictions that led to it?</p>
-        <p>GRPO gives each token the same weight within a response. VPPO uses visual dependency to focus learning on tokens whose probabilities change when the image is perturbed. But the model may continue using a measurement long after it first reads it. Consider how the number <strong>22</strong> appears in one solution.</p>
-      </div>
+    <div class="resources" aria-label="Project resources">
+      <!-- Replace the unavailable resource spans with anchors when their URLs are ready. -->
+      <span class="resource placeholder" role="link" aria-disabled="true" title="arXiv preprint — coming soon"><svg aria-hidden="true"><use href="#paper"/></svg>arXiv<span class="resource-status">Soon</span></span>
+      <a class="resource primary" href="https://github.com/HaihengLiu/HSPO" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#code"/></svg>GitHub</a>
+      <span class="resource placeholder" role="link" aria-disabled="true" title="Model checkpoints — coming soon"><svg aria-hidden="true"><use href="#model"/></svg>Models<span class="resource-status">Soon</span></span>
+      <a class="resource" href="https://huggingface.co/datasets/HaihengLiu/hspo-eval-data" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#data"/></svg>Evaluation data</a>
     </div>
-    <div class="demo" id="example" aria-labelledby="example-title">
+    <dl class="highlights" aria-label="Main results">
+      <div><dt>+18.8<span>pts</span></dt><dd>3B · over starting model</dd></div>
+      <div><dt>+16.8<span>pts</span></dt><dd>7B · over starting model</dd></div>
+      <div><dt>10</dt><dd>math &amp; general benchmarks</dd></div>
+    </dl>
+  </div>
+  <section class="showcase" id="example" aria-labelledby="example-title">
+    <div class="section-heading">
+      <h2 id="example-title">Follow the “22”.</h2>
+      <p>The model reads a measurement, then uses it twice. Does each use still depend on the image?</p>
+    </div>
+    <div class="demo">
       <div class="lesson">
         <div class="problem">
           <p>Find the area of the trapezoid.</p>
-          <svg viewBox="0 0 360 239" role="img" aria-label="A trapezoid with parallel bases of 22 and 37 feet and a perpendicular height of 23 feet.">
-            <defs>
-              <marker id="tip" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse"><path fill="#47635f" d="M0 0L6 3 0 6Z"/></marker>
-              <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(30)"><path d="M0 0V6" stroke="#35847a" stroke-opacity=".17"/></pattern>
-            </defs>
-            <path d="M85 43H239L295 204H36Z" fill="#cce7dc"/>
-            <path d="M85 43H239L295 204H36Z" fill="url(#hatch)" stroke="#145b55" stroke-width="2.1" stroke-linejoin="round"/>
-            <path d="M239 44V204" stroke="#1e6660" stroke-dasharray="5 4" stroke-width="1.8"/>
-            <path d="M239 189H254V204" fill="none" stroke="#145b55" stroke-width="1.7"/>
-            <path d="M85 43H239" stroke-linecap="round" stroke="#d47136" stroke-width="4.5"/>
-            <path d="M36 211V228M295 211V228" stroke="#47635f" stroke-width="1.2" fill="none"/>
-            <path d="M41 219.5H124" marker-start="url(#tip)" stroke="#47635f" stroke-width="1.3"/>
-            <path d="M207 219.5H290" marker-end="url(#tip)" stroke="#47635f" stroke-width="1.3"/>
-            <g text-anchor="middle" fill="#163b39" font-family="Georgia,serif" font-size="22">
-              <text x="162" y="31" fill="#a64719" font-weight="bold">22 ft</text>
-              <text x="199" y="132">23 ft</text>
-              <text x="166" y="227">37 ft</text>
-            </g>
-          </svg>
+          <div class="image-stage">
+            <img id="image-original" width="265" height="208" src="assets/img/example-original.webp" alt="Original diagram: a trapezoid with bases of 22 and 37 feet and height of 23 feet.">
+            <img id="image-masked" width="505" height="396" src="assets/img/example-masked.webp" alt="The same diagram with half of its 14 by 14 pixel patches masked at random." hidden>
+          </div>
+          <div class="image-switch" role="group" aria-label="Compare image inputs">
+            <button type="button" data-image="original" aria-pressed="true">Original</button>
+            <button type="button" data-image="masked" aria-pressed="false">Masked</button>
+          </div>
         </div>
         <div class="walk">
-          <h3 id="example-title">The same 22, three times.</h3>
-          <p>When does the image matter most? Select a step to compare.</p>
+          <p class="interaction-hint">Select a use of the measurement</p>
           <div class="steps" role="group" aria-label="Occurrences of 22">
             <button type="button" class="cue" data-stage="0" aria-pressed="true">
               <span class="id">01</span><span class="verb">Read</span>
@@ -99,238 +108,154 @@
           </div>
         </div>
       </div>
-      <div class="outcome" aria-live="polite" aria-atomic="true">
+      <div class="outcome">
         <div class="readout">
           <h3>Predicting the second “2”</h3>
-          <p id="observation">When the model reads the top base, masking the image sharply lowers this probability.</p>
+          <p id="observation">Masking the image sharply lowers this probability at the first reading.</p>
         </div>
         <div class="probabilities">
           <div class="prob"><span>Original image</span><div class="track" aria-hidden="true"><i id="clear-bar"></i></div><output aria-label="Probability with the original image" id="clear-value">99.999%</output></div>
           <div class="prob masked"><span>Masked image</span><div class="track" aria-hidden="true"><i id="mask-bar" style="width:.83048%"></i></div><output aria-label="Probability with the masked image" id="mask-value">0.830%</output></div>
         </div>
       </div>
-      <div class="inputs">
-          <figure><img width="265" height="208" src="assets/img/example-original.webp" alt="Original Geo3K trapezoid diagram"><figcaption>Original image</figcaption></figure>
-          <figure><img width="505" height="396" src="assets/img/example-masked.webp" alt="The same input with randomly blacked-out patches"><figcaption>Masked image</figcaption></figure>
-        <div class="scoring">
-          <h3>How we scored the second digit</h3>
-          <p>For each “22”, we kept the preceding text fixed and scored the second “2” with both images. We masked each 14 × 14 pixel patch independently with 50% probability. The bars show the predicted probabilities rounded to three decimal places.</p>
+      <div class="response-trace">
+        <div class="trace-heading"><h3>Visual dependency along the response</h3><span>306 tokens · 14 horizons</span></div>
+        <div class="preview-chart" id="preview-chart">
+          <svg id="preview-signal" viewBox="0 0 918 112" preserveAspectRatio="none" role="img" aria-label="Visual dependency across 306 tokens, plotted as log(1 + VDS). The largest peak occurs when reading the top base."></svg>
+          <div class="preview-locator" id="preview-locator" aria-hidden="true"></div>
+        </div>
+        <div class="preview-horizons" id="preview-horizons" aria-hidden="true"></div>
+        <div class="signal-inspector">
+          <label for="token-scrubber">Explore tokens</label>
+          <input id="token-scrubber" type="range" min="1" max="306" value="125" aria-describedby="signal-readout">
+          <output id="signal-readout" for="token-scrubber" aria-live="polite">Token 125 · Horizon 8</output>
         </div>
       </div>
     </div>
-    <p class="caption"><strong><a href="https://huggingface.co/datasets/hiyouga/geometry3k">Geo3K</a> · Qwen2.5-VL-7B</strong> &nbsp; The example uses one response from the initial model. We redrew the top diagram and shortened the solution for clarity.</p>
-    <div class="article conclusion">
-      <div class="prose">
-        <p>When the model first reads the top base, masking the diagram sharply reduces the probability of the second digit. During substitution and addition, the preceding text already makes that digit predictable. The measurement still matters to the final answer of <strong>678.5 ft²</strong>.</p>
-        <p>Token selection tells us where to emphasize learning. A separate question is how many predictions should share an update. A token-level objective makes a clipping decision at each position, while a sequence-level objective makes one decision for the entire solution.</p>
-        <p>We use visual signals to define an intermediate unit, the <strong>Visual Horizon</strong>. Each horizon groups neighboring predictions for a shared update. HSPO combines this local coordination with selective token refinement, improving average accuracy over the starting models by 18.8 percentage points at 3B and 16.8 at 7B.</p>
+    <p class="takeaway">The image matters most when the number is first read. <strong>The reasoning that uses it still needs to learn.</strong></p>
+    <p class="caption">Recorded from the initial Qwen2.5-VL-7B on Geo3K. Text shortened; probabilities score the second digit of “22” with preceding text fixed.</p>
+  </section>
+
+  <section class="showcase" id="method" aria-labelledby="method-title">
+    <div class="section-heading">
+      <h2 id="method-title">Learn at both scales.</h2>
+      <p>HSPO coordinates neighboring predictions within visual horizons, while refining selected tokens individually.</p>
+    </div>
+    <div class="scales-demo" id="scales-demo" data-mode="both">
+      <div class="scale-controls" role="group" aria-label="Explore the two optimization branches">
+        <button type="button" data-scale="horizon" aria-pressed="false">Horizons</button>
+        <button type="button" data-scale="token" aria-pressed="false">Tokens</button>
+        <button type="button" data-scale="both" aria-pressed="true">Together</button>
       </div>
+      <div class="scale-row horizon-row"><div class="scale-label"><span>Shared updates</span><small>14 horizons</small></div><div class="horizons" id="segments" role="img" aria-label="The 306-token response divided into 14 visual horizons"></div></div>
+      <div class="scale-row token-row"><div class="scale-label"><span>Selective refinement</span><small>123 tokens</small></div><div class="tokens"><svg id="fine" viewBox="0 0 306 24" preserveAspectRatio="none" role="img" aria-label="123 selected tokens in the same response"></svg></div></div>
+      <p class="scale-description" id="scale-description" aria-live="polite">HSPO combines full-response horizon coverage with selective token refinement.</p>
     </div>
   </section>
-  <div class="article">
-    <section class="story" id="method">
-      <div class="tag"><span>02</span> Method</div>
-      <h2>Horizon Segment Policy Optimization</h2>
-      <div class="prose">
-        <p>HSPO combines two branches in a single critic-free objective. The <strong>horizon branch</strong> covers the full response, while the <strong>fine branch</strong> adds emphasis at selected tokens. In the trapezoid example, the fine branch selects the second digit of the first “22”. Later, all ten tokens of “22 + 37 = 59” fall outside the fine selection but still share an update in the horizon branch.</p>
+
+  <section class="showcase results" id="results" aria-labelledby="results-title">
+    <div class="section-heading results-heading">
+      <div><h2 id="results-title">Higher accuracy at both scales.</h2><p>Qwen2.5-VL on six math and four general multimodal benchmarks.</p></div>
+      <div class="switch" role="group" aria-label="Model size">
+        <button type="button" data-size="3B" aria-pressed="false">3B</button>
+        <button type="button" data-size="7B" aria-pressed="true">7B</button>
       </div>
-      <figure class="plot">
-        <div class="plothead">
-          <h3>One response, 14 horizons</h3>
-          <div class="switch" role="group" aria-label="Locate 22 in the full response">
-            <button type="button" data-stage="0" aria-pressed="true">Read</button>
-            <button type="button" data-stage="1" aria-pressed="false">Substitute</button>
-            <button type="button" data-stage="2" aria-pressed="false">Add</button>
-          </div>
+    </div>
+    <div class="results-display">
+      <div class="result-highlight" aria-live="polite">
+        <p class="result-model" id="result-model">Qwen2.5-VL-7B · HSPO</p>
+        <p class="result-value" id="result-value">52.9<span>%</span></p>
+        <p class="result-label" id="result-label">Overall accuracy@8</p>
+        <div class="result-gains"><p><strong id="gain-base">+16.8 pts</strong><span>over starting model</span></p><p><strong id="gain-vppo">+1.1 pts</strong><span>over <a href="https://github.com/huaixuheqing/VPPO-RL" target="_blank" rel="noopener" title="Visually-Perceptive Policy Optimization — official project">VPPO</a></span></p></div>
+      </div>
+      <figure class="results-chart" aria-labelledby="results-chart-title">
+        <div class="metric-controls" role="group" aria-label="Benchmark group">
+          <button type="button" data-metric="overall" aria-pressed="true">Overall</button>
+          <button type="button" data-metric="math" aria-pressed="false">Math</button>
+          <button type="button" data-metric="general" aria-pressed="false">General</button>
         </div>
-        <div class="traces" role="img" aria-label="Aligned tracks for the 306 tokens of the same response. A large visual dependency peak occurs at the top base reading. Both later uses of 22 fall within a single 67-token horizon.">
-          <div class="trace-title">Visual signal <small>log(1 + VDS)</small></div>
-          <div class="rail signal"><svg id="vds" viewBox="0 0 306 62" preserveAspectRatio="none"></svg><div class="guide" id="locator"></div></div>
-          <div class="trace-title">Horizons <small>14 segments</small></div>
-          <div class="rail horizons" id="segments"></div>
-          <div class="trace-title">Token selection <small>123 selected</small></div>
-          <div class="rail tokens"><svg id="fine" viewBox="0 0 306 24" preserveAspectRatio="none"></svg></div>
-          <div></div><div class="axis"><span>1</span><span>Response position</span><span>306</span></div>
-        </div>
-        <figcaption><p aria-live="polite" id="where"></p>
-          <p class="note">The Visual Dependency Score (VDS) estimates how changing the image affects a sampled prediction. We computed the segments and token selections offline from this response. The strips indicate which positions each branch covers.</p>
-        </figcaption>
+        <h3 class="visually-hidden" id="results-chart-title">Average accuracy by method</h3>
+        <ol id="results-bars" class="results-bars" aria-label="Methods ranked by accuracy"></ol>
+        <div class="results-axis" aria-hidden="true"><span>0</span><span>50</span><span>100%</span></div>
       </figure>
-      <div class="method">
-        <div><h3>Building the horizons</h3><p>The Visual Branching Score (VBS) combines visual dependency and next-token entropy. It favors positions where the image affects the prediction and several continuations compete. We rank eight-token windows by their mean VBS, keep the top 40%, and merge neighbors that overlap by more than half the shorter window. The surviving right endpoints and the response end partition the text into contiguous horizons.</p></div>
-        <div><h3>Combining the two scales</h3><p>Within each horizon, we take the geometric mean of the token importance ratios. This gives neighboring predictions a shared ratio and clipping decision. We calibrate the horizon’s contribution by its length and visual dependency. In parallel, the fine branch selects the top 40% of tokens by a VDS-based score and applies each token’s own ratio and clipping decision.</p></div>
+    </div>
+    <p class="caption"><span id="starting-model-note">Starting model: Qwen2.5-VL-7B before this RL training.</span> Method names link to their original work.<br>Mean accuracy@8 (%); benchmarks weighted equally. Single runs on ViRL39K, evaluated with eight samples per question.</p>
+  </section>
+
+  <section class="showcase" id="insights" aria-labelledby="insights-title">
+    <div class="section-heading">
+      <h2 id="insights-title">What shapes the gains.</h2>
+      <p>Explore four findings from the 7B model.</p>
+    </div>
+    <div class="insight-explorer">
+      <div class="insight-tabs" role="tablist" aria-label="Training insights">
+        <button id="insight-tab-signals" type="button" role="tab" aria-selected="true" aria-controls="insight-signals" tabindex="0">Boundaries</button>
+        <button id="insight-tab-stability" type="button" role="tab" aria-selected="false" aria-controls="insight-stability" tabindex="-1">Stability</button>
+        <button id="insight-tab-scaling" type="button" role="tab" aria-selected="false" aria-controls="insight-scaling" tabindex="-1">Scaling</button>
+        <button id="insight-tab-branches" type="button" role="tab" aria-selected="false" aria-controls="insight-branches" tabindex="-1">Two scales</button>
       </div>
-      <figure class="overview">
-        <img src="assets/img/overview.webp" loading="lazy" decoding="async" alt="HSPO combines visual dependency and entropy for horizon construction. Horizon weighting and token selection feed two clipped objectives with a shared advantage." width="1920" height="1080">
-        <figcaption><strong>HSPO overview.</strong> Both branches use the same outcome advantage, calibrated by comparing mean visual dependency across responses to the same prompt. We mix the horizon and token objectives with coefficients of 0.4 and 0.6, respectively. The coefficient plots are schematic.</figcaption>
-      </figure>
-    </section>
-    <section class="story" id="results">
-      <div class="tag"><span>03</span> Experimental results</div>
-      <div class="results-title">
-        <h2>Ten benchmarks, two model scales</h2>
-        <div class="switch" role="group" aria-label="Qwen2.5-VL model size">
-          <button type="button" data-size="3B" aria-pressed="false">3B</button>
-          <button type="button" data-size="7B" aria-pressed="true">7B</button>
-        </div>
-      </div>
-      <div class="prose">
-        <p>We trained Qwen2.5-VL-3B and Qwen2.5-VL-7B on ViRL39K with a binary reward for final-answer correctness. For HSPO, we evaluated the final checkpoint after two epochs (202 optimization steps). Each row reports a single run.</p>
-        <p aria-live="polite" id="result-text"></p>
-      </div>
-      <div class="scores">
-        <table id="results-table">
-          <thead><tr><th scope="col">Method</th><th scope="col">Math</th><th scope="col">General</th><th scope="col">Overall</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <p class="note">Average accuracy@8 (%) on six math and four general multimodal benchmarks. Each benchmark counts equally toward the overall score. We evaluated all models with PAPO-Eval using eight samples per question at temperature 1.0 and exact-match scoring.</p>
-        <div class="per-task">
-          <h3 id="benchmark-label">Accuracy by benchmark (%)</h3>
-          <table id="benchmarks"><thead><tr></tr></thead><tbody></tbody></table>
-          <p class="note">We used the evaluation splits prepared by VPPO for the first eight benchmarks. For EMMA and CharXiv, we excluded questions with free-form answers to allow exact-match scoring.</p>
-        </div>
-      </div>
-      <div class="study paired training" id="training">
-        <div>
-          <h3>Training dynamics at 7B</h3>
-          <p>At 7B, HSPO improves on VPPO in both benchmark groups. Accuracy rises from 60.4% to <strong>61.4%</strong> on mathematical reasoning and from 38.9% to <strong>40.2%</strong> on general multimodal reasoning.</p>
-          <p>We also tracked accuracy on training problems over 202 steps. HSPO generally attained higher training accuracy than GRPO, DAPO, and VPPO and finished ahead of all three.</p>
-        </div>
-        <figure>
-          <img src="assets/img/training-accuracy.webp" loading="lazy" decoding="async" alt="Training accuracy on ViRL39K rises for all four methods. HSPO finishes above VPPO, DAPO, and GRPO." width="1020" height="759">
-          <figcaption>Training accuracy by optimization step for Qwen2.5-VL-7B.</figcaption>
+      <div class="insight-panel" id="insight-signals" role="tabpanel" aria-labelledby="insight-tab-signals" tabindex="0">
+        <h3>Uncertainty needs visual evidence.</h3>
+        <p class="insight-lead">Entropy alone falls below random boundaries. Adding visual dependency turns it into the strongest signal.</p>
+        <figure class="insight-dotplot" aria-label="Overall accuracy for four boundary signals">
+          <div class="insight-dot-row is-negative"><span>Entropy only</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:22%"></i></div><strong>50.1%</strong></div>
+          <div class="insight-dot-row"><span>Random</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:44%"></i></div><strong>51.2%</strong></div>
+          <div class="insight-dot-row"><span>Visual only</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:58%"></i></div><strong>51.9%</strong></div>
+          <div class="insight-dot-row is-best"><span>Visual + entropy</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:78%"></i></div><strong>52.9%</strong></div>
+          <div class="insight-plot-axis" aria-hidden="true"><span>49</span><span>50</span><span>51</span><span>52</span><span>53</span><span>54</span></div>
+          <figcaption>Overall accuracy (%) · zoomed axis: 49–54</figcaption>
         </figure>
       </div>
-    </section>
-    <section class="story" id="analysis">
-      <div class="tag"><span>04</span> Experimental analysis</div>
-      <h2>How do visual horizons affect learning?</h2>
-      <p class="prose">We vary one design choice at a time in the 7B model. Each accuracy is the unweighted mean across the same ten benchmarks.</p>
-      <div class="analysis-links" role="navigation" aria-label="Experimental analysis">
-        <a href="#boundaries">Boundary signals</a>
-        <a href="#clg">Length calibration</a>
-        <a href="#visual-calibration">Visual calibration</a>
-        <a href="#branches">Branch complementarity</a>
+      <div class="insight-panel" id="insight-stability" role="tabpanel" aria-labelledby="insight-tab-stability" tabindex="0" hidden>
+        <h3>The unbounded run collapsed.</h3>
+        <p class="insight-lead">Length calibration stops short horizons from dominating the update.</p>
+        <figure class="insight-contrast" aria-label="Training outcomes with and without calibrated length guard">
+          <div class="insight-outcome is-negative">
+            <span class="insight-condition">No length guard</span>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m11 11 18 18M29 11 11 29"/></svg>
+            <strong class="outcome-status">Collapsed</strong>
+            <span class="insight-detail">Training did not complete</span>
+          </div>
+          <div class="insight-outcome is-best">
+            <span class="insight-condition">Length guard · B = 3</span>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m8 21 8 8L33 12"/></svg>
+            <strong>52.9<span>%</span></strong>
+            <span class="insight-detail">Overall accuracy</span>
+          </div>
+          <figcaption>With the guard, final horizon multipliers stay within ⅓×–3×.</figcaption>
+        </figure>
       </div>
-      <section class="study" id="boundaries">
-        <h3><span>4.1</span>Where should a horizon end?</h3>
-        <p class="prose">Visual dependency measures sensitivity to the image. Entropy measures uncertainty about the next token. We tested whether either signal alone can identify where a horizon should end.</p>
-        <div class="paired">
-          <div>
-            <table aria-label="Horizon construction ablations on the 7B model">
-              <thead><tr><th scope="col">Boundary signal</th><th scope="col">Overall (%)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Random scores</th><td>51.2</td></tr>
-                <tr><th scope="row">Entropy</th><td>50.1</td></tr>
-                <tr><th scope="row">Visual dependency (VDS)</th><td>51.9</td></tr>
-                <tr class="key"><th scope="row">Both signals (VBS)</th><td>52.9</td></tr>
-              </tbody>
-            </table>
-            <p class="note">The random variant assigns a random score to each position. All four variants use the same selection ratio and merging rule. The final horizon count depends on how the selected windows overlap.</p>
+      <div class="insight-panel" id="insight-scaling" role="tabpanel" aria-labelledby="insight-tab-scaling" tabindex="0" hidden>
+        <h3>Better training can mean worse tests.</h3>
+        <p class="insight-lead">Removing visual advantage scaling improved training performance but reduced benchmark accuracy.</p>
+        <figure class="insight-contrast" aria-label="Effects of removing visual advantage scaling">
+          <div class="insight-outcome">
+            <span class="insight-condition">Training performance</span>
+            <strong class="direction" aria-label="Increased">↑</strong>
+            <span class="insight-detail">Improved without scaling</span>
           </div>
-          <figure>
-            <img src="assets/img/ablation-boundary.webp" loading="lazy" decoding="async" alt="Entropy-only boundaries produce pronounced PPO KL spikes near training step 50. The other three runs fluctuate less." width="1020" height="735">
-            <figcaption>PPO KL for the four boundary signals over 202 training steps, without smoothing.</figcaption>
-          </figure>
-        </div>
-        <div class="prose conclusion">
-          <p>Using entropy alone led to less stable training and the lowest benchmark accuracy, <strong>1.1 points below random selection</strong>. Yet adding entropy to visual dependency improved on VDS alone by 1.0 point. These results suggest that uncertainty is more useful for placing boundaries when the prediction also depends on the image.</p>
-          <p>At a fixed 40% selection rate, eight-token windows gave the highest accuracy (52.9%), ahead of both shorter windows (4 tokens, 52.0%) and longer ones (16 tokens, 51.5%). Reducing the selection rate to 30% with eight-token windows lowered accuracy to 52.1%.</p>
-        </div>
-      </section>
-      <section class="study" id="clg">
-        <h3><span>4.2</span>Why do short horizons need a length guard?</h3>
-        <div class="paired">
-          <div>
-            <p>Each horizon averages its token log ratios. When two horizons receive equal weight, tokens in the shorter one carry larger coefficients. Relative to uniform token weighting, each token’s multiplier is the mean horizon length <i>T</i>/<i>M</i> divided by its own horizon’s length <i>n</i>.</p>
-            <div class="formula" role="math" aria-label="Length multiplier equals average horizon length divided by the current horizon length">r<sup>L</sup> = (T / M) / n</div>
-            <p>In the default 7B run, the 10th and 90th percentiles of this <strong>uncalibrated multiplier</strong> averaged 0.54 and 2.82 across steps. At one step, the largest multiplier was about <strong>2,340 times</strong> the smallest.</p>
+          <div class="insight-outcome is-negative">
+            <span class="insight-condition">Benchmark accuracy</span>
+            <strong>−1.3<span>pts</span></strong>
+            <span class="insight-detail">52.9% → 51.6%</span>
           </div>
-          <figure>
-            <img src="assets/img/ablation-length.webp" loading="lazy" decoding="async" alt="Uncalibrated length multipliers on a logarithmic scale. The minimum and maximum lie far outside the central percentile band." width="1020" height="795">
-            <figcaption><strong>Before calibration in the default run.</strong> The blue band covers the 10th to 90th percentiles at each step. Dashed curves show the extrema. A multiplier of one corresponds to uniform token weighting.</figcaption>
-          </figure>
-        </div>
-        <div class="paired clg-test">
-          <div>
-            <h4>What happens without the guard?</h4>
-            <p>The <strong>calibrated length guard (CLG)</strong> largely preserves multipliers near one and pulls extreme values back toward one. After visual reweighting, HSPO keeps the combined horizon multiplier between 1/<i>B</i> and <i>B</i>.</p>
-            <table aria-label="Effect of the CLG bound on 7B accuracy">
-              <thead><tr><th scope="col">Calibration bound</th><th scope="col">Overall (%)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><i>B</i> = 2</th><td>51.9</td></tr>
-                <tr class="key"><th scope="row"><i>B</i> = 3</th><td>52.9</td></tr>
-                <tr><th scope="row"><i>B</i> → ∞ (no CLG)</th><td>Training collapsed</td></tr>
-              </tbody>
-            </table>
-            <p>Removing the bound restored equal horizon weights before visual modulation. We kept visual modulation active, but training still collapsed. The estimated entropy rose sharply and responses grew longer. Both bounded runs completed, with the looser bound of <i>B</i> = 3 giving the higher score.</p>
-          </div>
-          <figure>
-            <img src="assets/img/ablation-no-clg.webp" loading="lazy" decoding="async" alt="In a separate run without CLG, sampled-token entropy rises substantially and the mean response length remains elevated." width="1020" height="1215">
-            <figcaption><strong>Separate run without CLG.</strong> The two panels show unsmoothed logs. We estimate entropy from sampled-token negative log probabilities.</figcaption>
-          </figure>
-        </div>
-      </section>
-      <section class="study" id="visual-calibration">
-        <h3><span>4.3</span>How much should visual evidence count?</h3>
-        <div class="paired">
-          <div>
-            <p><strong>Within a response,</strong> HSPO redistributes weight according to the mean visual dependency of each horizon. Removing this modulation lowered accuracy from 52.9% to 51.7%. A moderate strength (<span class="term">λ<sub>C</sub> = 0.30</span>) gave the highest average among the settings we tested.</p>
-            <p><strong>Across responses to the same prompt,</strong> we compare mean VDS to compute a factor β that scales the advantage shared by both branches. Removing β improved training performance, yet benchmark accuracy fell to <strong>51.6%</strong>. The two measures favored different settings in this ablation.</p>
-          </div>
-          <table aria-label="Horizon-level visual modulation strength on the 7B model">
-            <thead><tr><th scope="col">Visual modulation (λ<sub>C</sub>)</th><th scope="col">Overall (%)</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Off</th><td>51.7</td></tr>
-              <tr><th scope="row">0.15</th><td>52.1</td></tr>
-              <tr class="key"><th scope="row">0.30</th><td>52.9</td></tr>
-              <tr><th scope="row">0.45</th><td>52.5</td></tr>
-              <tr><th scope="row">0.60</th><td>52.1</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section class="study" id="branches">
-        <h3><span>4.4</span>Do the two branches complement each other?</h3>
-        <p class="prose">The horizon and fine branches share the same outcome advantage. To see what each contributes, we first varied the mixing coefficient α, then examined how closely the two loss gradients aligned during training.</p>
-        <div class="paired">
-          <div>
-            <table aria-label="Objective mixing ablations on the 7B model">
-              <thead><tr><th scope="col">Objective</th><th scope="col">Overall (%)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Horizon only (α = 0)</th><td>52.0</td></tr>
-                <tr><th scope="row">Token only (α = 1)</th><td>51.8</td></tr>
-                <tr><th scope="row">Equal mixture (α = 0.5)</th><td>52.3</td></tr>
-                <tr class="key"><th scope="row">HSPO (α = 0.6)</th><td>52.9</td></tr>
-              </tbody>
-            </table>
-            <p class="note">At <span class="term">α = 0.6</span>, the joint objective gained 0.9 points over the horizon branch and 1.1 points over the fine branch. The equal mixture also improved on both single-branch runs.</p>
-          </div>
-          <figure>
-            <img src="assets/img/ablation-branches.webp" loading="lazy" decoding="async" alt="The two branches have the highest mean gradient cosine with VDS boundaries, followed by VBS and then random scores." width="1020" height="795">
-            <figcaption>Cosine similarity between the two loss gradients with respect to sampled-token log probabilities, before mixing. Faint lines show logged values and solid lines show centered 11-step means.</figcaption>
-          </figure>
-        </div>
-        <p class="prose conclusion">With VBS boundaries, the mean gradient cosine was <strong>0.579</strong>, compared with 0.544 for random scores. VDS alone gave even stronger alignment (0.588), yet its accuracy was a full point lower than VBS. Stronger agreement alone cannot explain the gains. The improvements with both mixtures suggest that selective token refinement complements horizon coverage.</p>
-      </section>
-    </section>
-    <section class="story limits" id="limitations">
-      <div class="tag"><span>05</span> Limitations</div>
-      <h2>Supervision, training cost, and scope</h2>
-      <div class="prose">
-        <p>A horizon groups predictions for optimization. The model still receives only a final-answer reward, so it gets no direct feedback on whether a particular measurement or intermediate calculation was correct.</p>
-        <p>Estimating visual dependency also requires an additional forward pass with a perturbed image. The experiments here cover Qwen2.5-VL at 3B and 7B on ViRL39K. How well the same window and calibration settings transfer to other model families and training regimes remains open.</p>
+          <figcaption>Change from removing scaling. The training arrow indicates direction, not a measured magnitude.</figcaption>
+        </figure>
       </div>
-    </section>
-  </div>
+      <div class="insight-panel" id="insight-branches" role="tabpanel" aria-labelledby="insight-tab-branches" tabindex="0" hidden>
+        <h3>Two scales outperform either alone.</h3>
+        <p class="insight-lead">The combined objective gains 0.9 points over horizons alone and 1.1 points over tokens alone.</p>
+        <figure class="insight-dotplot" aria-label="Overall accuracy of single and combined optimization branches">
+          <div class="insight-dot-row"><span>Tokens only</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:26.6667%"></i></div><strong>51.8%</strong></div>
+          <div class="insight-dot-row"><span>Horizons only</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:33.3333%"></i></div><strong>52.0%</strong></div>
+          <div class="insight-dot-row is-best"><span>Together</span><div class="insight-dot-track" aria-hidden="true"><i style="--point:63.3333%"></i></div><strong>52.9%</strong></div>
+          <div class="insight-plot-axis" aria-hidden="true"><span>51</span><span>52</span><span>53</span><span>54</span></div>
+          <figcaption>Overall accuracy (%) · zoomed axis: 51–54</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="caption">Single runs on Qwen2.5-VL-7B. Accuracy is averaged equally across the same ten benchmarks.</p>
+  </section>
 </main>
-<footer class="frame footer">
-  <span>HSPO &nbsp;·&nbsp; Horizon Segment Policy Optimization</span>
-  <div class="footlinks">
-    <a class="out" href="https://huggingface.co/datasets/HaihengLiu/hspo-eval-data">Evaluation data<svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    <a class="out" href="https://github.com/xhguo7/PAPO-Eval">PAPO-Eval<svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    <a href="#top">Back to top ↑</a>
-  </div>
-</footer>
 </body>
 </html>
